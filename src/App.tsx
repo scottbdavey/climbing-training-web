@@ -40,6 +40,9 @@ export default function App() {
 
 function SignInGate() {
   const { state } = useAuth()
+  if (window.location.pathname === '/reset-password') {
+    return <LoginPage />
+  }
   if (state.status === 'loading') {
     return <p className="page">Loading…</p>
   }

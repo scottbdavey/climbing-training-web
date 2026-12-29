@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link } from 'react-router'
 import type { Schemas } from '../api/client'
 import { formatDay, formatTime } from '../lib/dates'
@@ -14,13 +14,14 @@ type Props = {
   today: string
   onMove(entry: Entry, date: string, time: string | undefined): Promise<void>
   onSkip(entry: Entry): Promise<void>
+  onDragStart?(event: ReactPointerEvent<HTMLButtonElement>): void
 }
 
 /**
  * One session on the calendar. Actions mirror the API's rules (SPEC §4.4) so users aren't offered things
  * that will be refused; the API still has the final say and its message is shown when it disagrees.
  */
-export function ScheduleCard({ entry, viewerIsAthlete, viewerId, today, onMove, onSkip }: Props) {
+export function ScheduleCard({ entry, viewerIsAthlete, viewerId, today, onMove, onSkip, onDragStart }: Props) {
   const [moving, setMoving] = useState(false)
   const [date, setDate] = useState(entry.date ?? today)
   const [time, setTime] = useState(formatTime(entry.scheduledTime) ?? '')
@@ -30,7 +31,8 @@ export function ScheduleCard({ entry, viewerIsAthlete, viewerId, today, onMove, 
   const busyBlock = entry.detailLevel === 'BUSY_BLOCK'
   const scheduled = entry.status === 'SCHEDULED'
   const isAuthor = entry.author?.id === viewerId
-  const canMove = scheduled && !entry.locked && (viewerIsAthlete || isAuthor)
+  const canMove =
+      !busyBlock && scheduled && !entry.locked && (viewerIsAthlete || isAuthor)
   const canSkip = scheduled && viewerIsAthlete
   // Logging links the new actual session to this one; skipped sessions can still turn out to have happened.
   const canLog =
@@ -72,6 +74,17 @@ export function ScheduleCard({ entry, viewerIsAthlete, viewerId, today, onMove, 
   return (
     <article className={`session ${busyBlock ? 'busy' : ''} status-${entry.status?.toLowerCase()}`}>
       <div className="session-head">
+        {canMove && (
+          <button
+            type="button"
+            className="drag-handle"
+            aria-label={`Drag ${entry.title ?? 'session'} to another day`}
+            title="Drag to another day"
+            onPointerDown={onDragStart}
+          >
+            ⠿
+          </button>
+        )}
         <span className="type">{humanize(entry.sessionType)}</span>
         {entry.scheduledTime && <span className="muted">{formatTime(entry.scheduledTime)}</span>}
       </div>

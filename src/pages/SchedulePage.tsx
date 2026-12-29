@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, call, errorMessage } from '../api/client'
 import { useCurrentUser } from '../auth/useAuth'
@@ -13,12 +14,18 @@ export function SchedulePage() {
   const athlete = useAthlete(athleteId)
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()
+  const [dragOverDate, setDragOverDate] = useState<string | null>(null)
+  const dragCleanup = useRef<(() => void) | null>(null)
 
   const scheduleKey = ['schedule', athleteId]
   // "Today" is the athlete's, not the viewer's (SPEC §7.1).
   const today = todayIn(athlete.timezone ?? 'UTC')
   const weekStart = startOfWeek(params.get('week') ?? today)
   const weekEnd = addDays(weekStart, 6)
+
+  type ScheduleEntry = NonNullable<
+      NonNullable<typeof schedule.data>['sessions']
+  >[number]
 
   const schedule = useQuery({
     queryKey: [...scheduleKey, weekStart],
@@ -42,6 +49,46 @@ export function SchedulePage() {
     mutationFn: (id: number) => call(api.POST('/api/v1/scheduled-sessions/{id}/skip', { params: { path: { id } } })),
     onSettled: refresh,
   })
+
+  function beginDrag(
+      event: ReactPointerEvent<HTMLButtonElement>,
+      entry: ScheduleEntry
+  ) {
+    if (event.button !== 0) return
+    event.preventDefault()
+    dragCleanup.current?.()
+    const pointerId = event.pointerId
+
+    const onMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return
+      const target = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY)?.closest<HTMLElement>('[data-schedule-date]')
+      setDragOverDate(target?.dataset.scheduleDate ?? null)
+    }
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onCancel)
+      setDragOverDate(null)
+      dragCleanup.current = null
+    }
+
+    const onUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId !== pointerId) return
+      const target = document.elementFromPoint(upEvent.clientX, upEvent.clientY)?.closest<HTMLElement>('[data-schedule-date]')
+      const destination = target?.dataset.scheduleDate
+      cleanup()
+      if (destination && destination !== entry.date) {
+        void move.mutateAsync({ id: entry.id!, date: destination, version: entry.version }).catch(() => undefined)
+      }
+    }
+
+    const onCancel = () => cleanup()
+    dragCleanup.current = cleanup
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onCancel)
+  }
 
   const goTo = (week: string) => setParams({ week })
   const entries = schedule.data?.sessions ?? []
@@ -68,9 +115,10 @@ export function SchedulePage() {
         {schedule.data?.timezone && <span className="muted">Dates in {schedule.data.timezone}</span>}
       </div>
       {schedule.isError && <p className="error">{errorMessage(schedule.error)}</p>}
+      {move.isError && <p className="error" role="alert">Could not move session: {errorMessage(move.error)}</p>}
       <div className="week">
         {weekDays(weekStart).map((day) => (
-          <div key={day} className={`day ${day === today ? 'today' : ''}`}>
+          <div key={day} data-schedule-date={day} className={`day ${day === today ? 'today' : ''} ${dragOverDate === day ? 'drop-target' : ''}`}>
             <h2>{formatDay(day)}</h2>
             {entries
               .filter((entry) => entry.date === day)
@@ -81,6 +129,7 @@ export function SchedulePage() {
                   viewerIsAthlete={athlete.isSelf}
                   viewerId={user.id!}
                   today={today}
+                  onDragStart={(event) => beginDrag(event, entry)}
                   onMove={async (e, date, time) => {
                     await move.mutateAsync({ id: e.id!, date, time, version: e.version })
                   }}
