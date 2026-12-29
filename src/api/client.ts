@@ -40,7 +40,9 @@ const auth: Middleware = {
   },
 }
 
-export const api = createClient<paths>({ baseUrl: window.location.origin })
+export const api = createClient<paths>({
+  baseUrl: import.meta.env.VITE_API_BASE_URL || window.location.origin,
+})
 api.use(auth)
 
 type Result<T> = { data?: T; error?: unknown; response: Response }
