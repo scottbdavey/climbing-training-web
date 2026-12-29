@@ -38,7 +38,10 @@ function clear() {
 }
 
 async function post(path: string, body: unknown): Promise<Response> {
-  return fetch(`/api/v1/auth/${path}`, {
+  const baseUrl =
+      import.meta.env.VITE_API_BASE_URL || window.location.origin
+
+  return fetch(`${baseUrl}/api/v1/auth/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

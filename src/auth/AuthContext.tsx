@@ -11,7 +11,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState(user ? { status: 'signed-in', user } : { status: 'signed-out' }),
     )
     // Resume a previous session from the stored refresh token, if any.
-    session.refresh().then((user) => setState(user ? { status: 'signed-in', user } : { status: 'signed-out' }))
+      session
+          .refresh()
+          .then((user) => {
+              setState(user ? { status: 'signed-in', user } : { status: 'signed-out' })
+          })
+          .catch(() => {
+              session.expire()
+              setState({ status: 'signed-out' })
+          })
     return unsubscribe
   }, [])
 
