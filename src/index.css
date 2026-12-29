@@ -1,0 +1,569 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --border: #dde1e7;
+  --text: #1c2430;
+  --muted: #5f6b7a;
+  --accent: #2563eb;
+  --accent-text: #ffffff;
+  --danger: #b42318;
+  --today: #eef4ff;
+  --busy: #eceef2;
+  --radius: 8px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161c;
+    --surface: #1b2129;
+    --border: #2d3540;
+    --text: #e6e9ee;
+    --muted: #9aa5b4;
+    --accent: #5b8def;
+    --danger: #f97066;
+    --today: #1d2a40;
+    --busy: #232a33;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+button.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 0;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+tr.cancelled td {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.topbar nav a {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.topbar nav a.active {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.page {
+  padding: 1.25rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.muted,
+.meta {
+  color: var(--muted);
+}
+
+.meta {
+  font-size: 0.9rem;
+  margin: 0.25rem 0;
+}
+
+.error {
+  color: var(--danger);
+  margin: 0.25rem 0;
+}
+
+.pre {
+  white-space: pre-wrap;
+}
+
+.badges {
+  margin: 0.25rem 0;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.05rem 0.45rem;
+  margin-right: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.login {
+  max-width: 380px;
+  margin: 10vh auto;
+  padding: 0 1rem;
+}
+
+/* Week calendar ------------------------------------------------------------------------------------- */
+
+.week-nav {
+  margin-bottom: 0.75rem;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .week {
+    grid-template-columns: 1fr;
+  }
+}
+
+.day {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem;
+  min-height: 8rem;
+}
+
+.day.today {
+  background: var(--today);
+  border-color: var(--accent);
+}
+
+.day h2 {
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+}
+
+.session {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.5rem;
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.session p {
+  margin: 0.15rem 0;
+}
+
+.session.busy {
+  background: var(--busy);
+  border-left-color: var(--muted);
+}
+
+.session.status-skipped {
+  opacity: 0.65;
+}
+
+.session-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.session .type {
+  font-weight: 600;
+}
+
+.session .title a {
+  color: inherit;
+}
+
+.move-form {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.phase {
+  margin-bottom: 1.5rem;
+}
+
+/* Logging -------------------------------------------------------------------------------------------- */
+
+a.button {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.3rem 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+}
+
+a.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+button.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+  max-width: 900px;
+}
+
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.card.row {
+  display: flex;
+}
+
+table.sets td,
+table.sets th {
+  padding: 0.25rem 0.35rem;
+}
+
+table.sets input {
+  min-width: 3.5rem;
+  margin: 0;
+}
+
+table.sets select {
+  margin: 0;
+  min-width: 7rem;
+}
+
+table.sets input[type='checkbox'] {
+  width: auto;
+  min-width: 0;
+}
+
+table.sets tr.missing td {
+  color: var(--danger);
+}
+
+.sets-editor .row {
+  margin-top: 0.5rem;
+}
+
+.picker {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.picker li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  color: inherit;
+}
+
+.picker li button:hover {
+  background: var(--today);
+}
+
+.pager {
+  margin-top: 0.75rem;
+}
+
+/* Plan editing ----------------------------------------------------------------------------------------- */
+
+button.link.danger-text,
+.danger-text {
+  color: var(--danger);
+}
+
+.phase-head h2 {
+  margin: 0;
+}
+
+.add-week,
+.add-phase {
+  align-items: flex-end;
+  margin: 0.5rem 0 1rem;
+}
+
+.add-week label,
+.add-phase label {
+  max-width: 260px;
+}
+
+.add-session {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Notifications and invites ----------------------------------------------------------------------------- */
+
+.topbar a .count {
+  display: inline-block;
+  min-width: 1.3rem;
+  margin-left: 0.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.feed {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.feed li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.feed li button.link {
+  color: inherit;
+  text-align: left;
+}
+
+.feed li.unread {
+  border-left: 3px solid var(--accent);
+}
+
+.feed li.unread button.link {
+  font-weight: 600;
+}
+
+code.code {
+  font-size: 1rem;
+  padding: 0.1rem 0.4rem;
+  background: var(--today);
+  border-radius: 4px;
+  user-select: all;
+}
+
+/* Climbing ------------------------------------------------------------------------------------------- */
+
+table.attempts tr.send td:first-child {
+  border-left: 3px solid var(--accent);
+}
+
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+label.checkbox input {
+  width: auto;
+  margin: 0;
+}
+
+.grade-picker label {
+  min-width: 10rem;
+}
+
+.filters {
+  align-items: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.filters label {
+  max-width: 220px;
+}
+
+.badge.spaced {
+  margin-left: 0.4rem;
+}
+
+/* Gyms, kit, injuries ------------------------------------------------------------------------------------ */
+
+ul.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+}
+
+ul.plain li {
+  padding: 0.3rem 0;
+}
+
+.add-equipment {
+  align-items: flex-end;
+}
+
+.add-equipment label {
+  max-width: 260px;
+}
+
+.visibility {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.consent {
+  padding: 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.substitutes {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.substitutes ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.substitutes li {
+  margin-bottom: 0.4rem;
+}
