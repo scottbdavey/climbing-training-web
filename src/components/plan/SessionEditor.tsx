@@ -7,6 +7,7 @@ import { AlternativesToggle } from '../AlternativesToggle'
 import { ExercisePicker } from '../ExercisePicker'
 import { DoseCells } from './DoseFields'
 import { optionalNumber, optionalText, SESSION_TYPES, type SessionType } from './options'
+import { GRIP_TYPES, LOAD_TYPES } from '../../lib/sets'
 
 type Detail = Schemas['SessionDetail']
 
@@ -150,11 +151,11 @@ export function PrescriptionEditor({
             <legend><span>SET {String(i + 1).padStart(2, '0')}</span></legend>
             <div className="prescription-set-fields">
               <label>Reps<input aria-label={`Set ${i + 1} reps`} inputMode="numeric" value={row.dose.reps} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, reps: e.target.value } } : r)))} /></label>
-              <label>Load type<select aria-label={`Set ${i + 1} load type`} value={row.dose.loadType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadType: e.target.value as DoseForm['loadType'] } } : r)))}>{[{value:'',label:'—'},{value:'BODYWEIGHT',label:'Bodyweight'},{value:'ADDED',label:'Added load'},{value:'ASSISTED',label:'Assisted'}].map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
+              <label>Load type<select aria-label={`Set ${i + 1} load type`} value={row.dose.loadType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadType: e.target.value as DoseForm['loadType'] } } : r)))}>{LOAD_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
               <label>Load<input aria-label={`Set ${i + 1} load`} inputMode="decimal" value={row.dose.loadValue} disabled={!row.dose.loadType || row.dose.loadType === 'BODYWEIGHT'} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadValue: e.target.value } } : r)))} /></label>
               <label>Duration (sec)<input aria-label={`Set ${i + 1} seconds`} inputMode="numeric" value={row.dose.durationSeconds} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, durationSeconds: e.target.value } } : r)))} /></label>
               <label>Edge (mm)<input aria-label={`Set ${i + 1} edge`} inputMode="numeric" value={row.dose.edgeMm} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, edgeMm: e.target.value } } : r)))} /></label>
-              <label>Grip<select aria-label={`Set ${i + 1} grip`} value={row.dose.gripType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, gripType: e.target.value } } : r)))}><option value="">—</option>{['OPEN_HAND','HALF_CRIMP','FULL_CRIMP','SLOPER','PINCH','POCKET'].map((g) => <option key={g} value={g}>{humanize(g)}</option>)}</select></label>
+              <label>Grip<select aria-label={`Set ${i + 1} grip`} value={row.dose.gripType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, gripType: e.target.value } } : r)))}><option value="">—</option>{GRIP_TYPES.map((g) => <option key={g} value={g}>{humanize(g)}</option>)}</select></label>
               <label>Target RPE<input aria-label={`Set ${i + 1} target RPE`} inputMode="decimal" value={row.dose.targetRpe} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, targetRpe: e.target.value } } : r)))} /></label>
               <label>Rest after (sec)<input aria-label={`Set ${i + 1} rest`} inputMode="numeric" value={row.restAfter} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, restAfter: e.target.value } : r)))} /></label>
             </div>
