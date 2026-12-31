@@ -893,11 +893,40 @@ th, td { padding: 0.75rem 0.85rem; }
   letter-spacing: 0.08em;
 }
 
-.schedule-empty-day {
-  margin: 1.1rem 0 0;
-  color: color-mix(in srgb, var(--muted) 65%, transparent);
-  font-size: 0.76rem;
+.schedule-rest-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1.05rem 0 0;
+  padding: 0.85rem 0.5rem;
+  color: var(--muted);
   text-align: center;
+}
+
+.schedule-rest-day strong {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.schedule-rest-intro {
+  font-size: 0.68rem;
+}
+
+.schedule-rest-day ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+}
+
+.schedule-rest-day li::before {
+  content: '•';
+  margin-right: 0.4rem;
+  color: var(--accent);
 }
 
 @media (max-width: 1050px) {
