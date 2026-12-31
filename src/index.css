@@ -893,11 +893,40 @@ th, td { padding: 0.75rem 0.85rem; }
   letter-spacing: 0.08em;
 }
 
-.schedule-empty-day {
-  margin: 1.1rem 0 0;
-  color: color-mix(in srgb, var(--muted) 65%, transparent);
-  font-size: 0.76rem;
+.schedule-rest-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1.05rem 0 0;
+  padding: 0.85rem 0.5rem;
+  color: var(--muted);
   text-align: center;
+}
+
+.schedule-rest-day strong {
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.schedule-rest-intro {
+  font-size: 0.68rem;
+}
+
+.schedule-rest-day ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+}
+
+.schedule-rest-day li::before {
+  content: '•';
+  margin-right: 0.4rem;
+  color: var(--accent);
 }
 
 @media (max-width: 1050px) {
@@ -1619,3 +1648,107 @@ th, td { padding: 0.75rem 0.85rem; }
 .coach-client-actions a:hover{border-color:var(--accent);background:var(--today)}
 .coach-footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.9rem}
 @media(max-width:760px){.coach-hero{align-items:flex-start;flex-direction:column;gap:1rem}.coach-stats{grid-template-columns:1fr}.coach-stat{min-height:unset}.coach-empty{align-items:flex-start}.coach-footer{flex-direction:column}}
+
+
+/* Actual session logging ------------------------------------------------------------------------------ */
+
+.set-card-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.actual-set-card {
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.actual-set-card.not-completed {
+  opacity: 0.72;
+}
+
+.actual-set-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.actual-set-card-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.set-planned-dose {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.set-completed-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.set-completed-toggle input {
+  width: auto;
+  margin: 0;
+}
+
+.actual-set-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.actual-set-fields label {
+  min-width: 0;
+  font-size: 0.78rem;
+}
+
+.actual-set-fields input,
+.actual-set-fields select {
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.25rem;
+}
+
+.set-editor-actions {
+  margin-top: 0.75rem;
+}
+
+.logged-set-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.logged-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 700px) {
+  .actual-set-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actual-set-card-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .actual-set-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}

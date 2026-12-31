@@ -150,7 +150,15 @@ export function SchedulePage() {
                 {day === today && <span className="schedule-today-label">TODAY</span>}
               </div>
               {dayEntries.length === 0 ? (
-                <p className="schedule-empty-day">Rest day</p>
+                <div className="schedule-rest-day">
+                  <strong>Rest day</strong>
+                  <span className="schedule-rest-intro">Recovery is part of the plan</span>
+                  <ul>
+                    <li>10k steps</li>
+                    <li>Stay hydrated</li>
+                    <li>Gentle stretching</li>
+                  </ul>
+                </div>
               ) : dayEntries.map((entry) => (
                 <ScheduleCard
                   key={entry.id}
