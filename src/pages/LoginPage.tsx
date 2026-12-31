@@ -63,6 +63,7 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <img className="login-brand" src="/brand/climb-training-logo.png" alt="Climb Training — Three Cliffs, climber and crash pad" />
       <h1>Climb Training</h1>
       <form onSubmit={submit} className="card stack">
         <h2>{title}</h2>
