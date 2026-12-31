@@ -144,48 +144,25 @@ export function PrescriptionEditor({
       </div>
       {prescription.notes && <p>{prescription.notes}</p>}
       <AlternativesToggle exerciseId={prescription.exercise!.id!} athleteId={athleteId} />
-      <table className="sets">
-        <thead>
-          <tr>
-            <th>Set</th>
-            {DOSE_HEADERS.map((h, i) => (
-              <th key={i}>{h}</th>
-            ))}
-            <th>Rest after (s)</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
-              <td>{i + 1}</td>
-              <DoseCells
-                label={`Set ${i + 1}`}
-                value={row.dose}
-                onChange={(dose) => update(rows.map((r, j) => (j === i ? { ...r, dose } : r)))}
-              />
-              <td>
-                <input
-                  aria-label={`Set ${i + 1} rest`}
-                  inputMode="numeric"
-                  value={row.restAfter}
-                  onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, restAfter: e.target.value } : r)))}
-                />
-              </td>
-              <td>
-                <button
-                  type="button"
-                  className="link"
-                  aria-label={`Remove set ${i + 1}`}
-                  onClick={() => update(rows.filter((_, j) => j !== i))}
-                >
-                  ✕
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="prescription-sets" aria-label="Prescribed sets">
+        {rows.map((row, i) => (
+          <fieldset className="prescription-set" key={i}>
+            <legend><span>SET {String(i + 1).padStart(2, '0')}</span></legend>
+            <div className="prescription-set-fields">
+              <label>Reps<input aria-label={`Set ${i + 1} reps`} inputMode="numeric" value={row.dose.reps} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, reps: e.target.value } } : r)))} /></label>
+              <label>Load type<select aria-label={`Set ${i + 1} load type`} value={row.dose.loadType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadType: e.target.value as DoseForm['loadType'] } } : r)))}>{[{value:'',label:'—'},{value:'BODYWEIGHT',label:'Bodyweight'},{value:'ADDED',label:'Added load'},{value:'ASSISTED',label:'Assisted'}].map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
+              <label>Load<input aria-label={`Set ${i + 1} load`} inputMode="decimal" value={row.dose.loadValue} disabled={!row.dose.loadType || row.dose.loadType === 'BODYWEIGHT'} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadValue: e.target.value } } : r)))} /></label>
+              <label>Duration (sec)<input aria-label={`Set ${i + 1} seconds`} inputMode="numeric" value={row.dose.durationSeconds} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, durationSeconds: e.target.value } } : r)))} /></label>
+              <label>Edge (mm)<input aria-label={`Set ${i + 1} edge`} inputMode="numeric" value={row.dose.edgeMm} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, edgeMm: e.target.value } } : r)))} /></label>
+              <label>Grip<select aria-label={`Set ${i + 1} grip`} value={row.dose.gripType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, gripType: e.target.value } } : r)))}><option value="">—</option>{['OPEN_HAND','HALF_CRIMP','FULL_CRIMP','SLOPER','PINCH','POCKET'].map((g) => <option key={g} value={g}>{humanize(g)}</option>)}</select></label>
+              <label>Target RPE<input aria-label={`Set ${i + 1} target RPE`} inputMode="decimal" value={row.dose.targetRpe} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, targetRpe: e.target.value } } : r)))} /></label>
+              <label>Rest after (sec)<input aria-label={`Set ${i + 1} rest`} inputMode="numeric" value={row.restAfter} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, restAfter: e.target.value } : r)))} /></label>
+            </div>
+            <button type="button" className="link danger-text prescription-remove-set" aria-label={`Remove set ${i + 1}`} onClick={() => update(rows.filter((_, j) => j !== i))}>Remove set</button>
+          </fieldset>
+        ))}
+        {rows.length === 0 && <p className="muted">No sets yet. Add a set to build the prescription.</p>}
+      </div>
       <div className="row">
         <button
           type="button"
