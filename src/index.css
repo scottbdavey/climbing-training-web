@@ -201,8 +201,16 @@ tr.cancelled td {
   color: var(--muted);
 }
 
+.login-brand {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 1.5rem;
+  border-radius: 12px;
+}
+
 .login {
-  max-width: 380px;
+  max-width: 420px;
   margin: 10vh auto;
   padding: 0 1rem;
 }
