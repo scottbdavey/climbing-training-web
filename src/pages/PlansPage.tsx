@@ -65,10 +65,11 @@ export function PlansPage() {
           <h2>Training library</h2>
           <p>Structured blocks for strength, power and climbing performance.</p>
         </div>
-        <span className="plans-count">{planItems.length} {planItems.length === 1 ? 'plan' : 'plans'}</span>
+        <div className="plans-library-actions">
+          <span className="plans-count">{planItems.length} {planItems.length === 1 ? 'plan' : 'plans'}</span>
+          <NewPlanForm athleteId={athleteId} forName={athlete.isSelf ? undefined : athlete.name} />
+        </div>
       </div>
-
-      <NewPlanForm athleteId={athleteId} forName={athlete.isSelf ? undefined : athlete.name} />
 
       {plans.isLoading && <p className="muted">Loading training plans…</p>}
       {plans.isError && <p className="error" role="alert">{errorMessage(plans.error)}</p>}
