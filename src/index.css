@@ -115,6 +115,52 @@ tr.cancelled td {
   border-bottom: 1px solid var(--border);
 }
 
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 168px;
+  height: 48px;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.brand span {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .brand {
+    width: 132px;
+    height: 40px;
+  }
+
+  .topbar nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .topbar-actions {
+    margin-left: auto;
+  }
+}
+
 .topbar nav {
   display: flex;
   gap: 1rem;
