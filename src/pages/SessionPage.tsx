@@ -47,10 +47,21 @@ export function SessionPage() {
 
   return (
     <section>
-      <div className="page-head">
-        <h1>{busyBlock ? `${humanize(session?.sessionType)} (busy)` : session?.title}</h1>
-        <Link to={`/plans/${planId}`}>Back to plan</Link>
-      </div>
+      <div className="session-detail-page">
+      <div className="session-detail-hero">
+        <div>
+          <p className="session-eyebrow">TRAINING SESSION</p>
+          <div className="page-head">
+            <h1>{busyBlock ? `${humanize(session?.sessionType)} (busy)` : session?.title}</h1>
+            <Link to={`/plans/${planId}`}>Back to plan</Link>
+          </div>
+          <p className="session-detail-meta">
+            {humanize(session?.sessionType)} <span>·</span> {formatDate(session?.date)}
+            {session?.scheduledTime && <> <span>·</span> {formatTime(session.scheduledTime)}</>}
+            {timezone && <> <span>·</span> {timezone}</>}
+          </p>
+        </div>
+        <div className="session-detail-actions">
       <p className="meta">
         {[
           humanize(session?.sessionType),
@@ -98,6 +109,13 @@ export function SessionPage() {
           )}
         </div>
       )}
+        </div>
+      </div>
+      <div className="session-detail-stats">
+        <div className="session-detail-stat"><span>Exercises</span><strong>{prescriptions?.length ?? 0}</strong><small>Prescribed movements</small></div>
+        <div className="session-detail-stat"><span>Session length</span><strong>{session?.estimatedDurationMin ?? '—'}{session?.estimatedDurationMin != null ? ' min' : ''}</strong><small>Planned duration</small></div>
+        <div className="session-detail-stat"><span>Intensity</span><strong>{session?.intensity != null ? `${session.intensity}/10` : '—'}</strong><small>Target effort</small></div>
+      </div>
       {editing && <SessionFieldsForm detail={detail.data} onDone={() => setEditing(false)} />}
 
       {!busyBlock &&
@@ -112,8 +130,8 @@ export function SessionPage() {
         </div>
       )}
       {prescriptions && (
-        <>
-          <h2>Exercises</h2>
+        <section className="session-exercises">
+          <div className="session-section-heading"><div><p className="session-eyebrow">THE WORKOUT</p><h2>Exercise prescription</h2></div><span className="session-exercise-count">{prescriptions.length} {prescriptions.length === 1 ? 'exercise' : 'exercises'}</span></div>
           {prescriptions.length === 0 && <p className="muted">No exercises prescribed yet.</p>}
           {prescriptions.map((p) =>
             canEdit ? (
@@ -163,7 +181,7 @@ export function SessionPage() {
             ),
           )}
           {canEdit && <AddPrescriptionForm sessionId={id} />}
-        </>
+        </section>
       )}
     </section>
   )
