@@ -1571,3 +1571,16 @@ th, td { padding: 0.75rem 0.85rem; }
 
 .session-detail-title{min-width:0;flex:1}.session-detail-badges{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}.session-coach-notes{margin:0}.session-coach-notes h2{margin:.1rem 0 .35rem}.session-coach-notes p:last-child{margin-bottom:0}
 @media(max-width:700px){.session-detail-actions{flex-wrap:wrap}.session-detail-title .page-head{align-items:flex-start;flex-wrap:wrap;gap:.5rem}}
+
+
+/* Coaching prescription set cards */
+.prescription-sets{display:grid;gap:.65rem;margin:.75rem 0}
+.prescription-set{min-width:0;margin:0;padding:.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-raised)}
+.prescription-set legend{padding:0 .35rem}
+.prescription-set legend span{font-size:.72rem;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.prescription-set-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.prescription-set-fields label{min-width:0;color:var(--muted);font-size:.82rem;font-weight:600}
+.prescription-set-fields input,.prescription-set-fields select{min-width:0;margin-top:.25rem}
+.prescription-remove-set{margin-top:.55rem}
+@media(max-width:850px){.prescription-set-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.prescription-set-fields{grid-template-columns:1fr 1fr}.prescription-set{padding:.6rem}}
