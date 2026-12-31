@@ -9,7 +9,11 @@ export function ClientsPage() {
     queryFn: () => call(api.GET('/api/v1/me/clients', { params: { query: { page: 0, size: 100 } } })),
   })
   const active = clients.data?.items?.filter((r) => r.status === 'ACTIVE') ?? []
-  const pending = clients.data?.items?.filter((r) => r.status === 'PENDING') ?? []
+  const invites = useQuery({
+    queryKey: ['invites', 'outgoing'],
+    queryFn: () => call(api.GET('/api/v1/invites', { params: { query: { direction: 'outgoing', size: 50 } } })),
+  })
+  const pending = invites.data?.items?.filter((invite) => invite.status === 'PENDING') ?? []
 
   return (
     <section className="coach-dashboard">
@@ -32,7 +36,7 @@ export function ClientsPage() {
         </article>
         <article className="coach-stat">
           <span>Pending invites</span>
-          <strong>{clients.isSuccess ? pending.length : '—'}</strong>
+          <strong>{invites.isSuccess ? pending.length : '—'}</strong>
           <small>Waiting to be accepted</small>
         </article>
         <article className="coach-stat coach-stat-accent">
