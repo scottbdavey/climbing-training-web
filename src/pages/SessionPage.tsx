@@ -24,19 +24,15 @@ export function SessionPage() {
     queryFn: () => call(api.GET('/api/v1/sessions/{id}', { params: { path: { id } } })),
   })
   const planId = detail.data?.planId
-  // The plan says whose it is, which decides whether the viewer may cancel as the athlete.
   const plan = useQuery({
     queryKey: ['plan', planId],
     queryFn: () => call(api.GET('/api/v1/plans/{planId}', { params: { path: { planId: planId! } } })),
     enabled: planId != null,
   })
 
-  if (detail.isError) {
-    return <p className="error">{errorMessage(detail.error)}</p>
-  }
-  if (!detail.data) {
-    return <p>Loading…</p>
-  }
+  if (detail.isError) return <p className="error">{errorMessage(detail.error)}</p>
+  if (!detail.data) return <p>Loading…</p>
+
   const { session, scheduledStatus, originalDate, coachNotes, prescriptions, timezone } = detail.data
   const busyBlock = session?.detailLevel === 'BUSY_BLOCK'
   const isAuthor = session?.author?.id === user.id
@@ -46,86 +42,78 @@ export function SessionPage() {
   const canEdit = isAuthor && changeable
 
   return (
-    <section>
-      <div className="page-head">
-        <h1>{busyBlock ? `${humanize(session?.sessionType)} (busy)` : session?.title}</h1>
-        <Link to={`/plans/${planId}`}>Back to plan</Link>
-      </div>
-      <p className="meta">
-        {[
-          humanize(session?.sessionType),
-          `${formatDate(session?.date)}${session?.scheduledTime ? ` at ${formatTime(session.scheduledTime)}` : ''}`,
-          timezone,
-          session?.intensity != null && `Intensity ${session.intensity}/10`,
-          session?.estimatedDurationMin != null && `${session.estimatedDurationMin} min`,
-          session?.author && `by ${session.author.displayName}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
-      <p className="badges">
-        <span className="badge">{humanize(session?.status === 'CANCELLED' ? 'CANCELLED' : scheduledStatus)}</span>
-        {session?.locked && session.status === 'ACTIVE' && <span className="badge">Locked</span>}
-        {originalDate && originalDate !== session?.date && (
-          <span className="badge">Originally {formatDate(originalDate)}</span>
-        )}
-      </p>
-      {busyBlock && <p className="muted">This is another coach's session, so only its outline is visible.</p>}
-
-      {changeable && (isAuthor || isAthlete) && !editing && (
-        <div className="row">
-          {canEdit && (
-            <button type="button" onClick={() => setEditing(true)}>
-              Edit session
-            </button>
-          )}
-          <button
-            type="button"
-            className="danger"
-            disabled={cancel.busy}
-            onClick={() => {
-              if (window.confirm('Cancel this session? It stays in the plan as cancelled.')) {
-                void cancel.run(() => call(api.DELETE('/api/v1/sessions/{id}', { params: { path: { id } } })))
-              }
-            }}
-          >
-            Cancel session
-          </button>
-          {cancel.error && (
-            <span className="error" role="alert">
-              {cancel.error}
-            </span>
-          )}
+    <section className="session-detail-page">
+      <header className="session-detail-hero">
+        <div className="session-detail-title">
+          <p className="session-eyebrow">TRAINING SESSION</p>
+          <div className="page-head">
+            <h1>{busyBlock ? `${humanize(session?.sessionType)} (busy)` : session?.title}</h1>
+            <Link to={`/plans/${planId}`}>Back to plan</Link>
+          </div>
+          <p className="session-detail-meta">
+            {humanize(session?.sessionType)} <span>·</span> {formatDate(session?.date)}
+            {session?.scheduledTime && <> <span>·</span> {formatTime(session.scheduledTime)}</>}
+            {timezone && <> <span>·</span> {timezone}</>}
+            {session?.author && <> <span>·</span> by {session.author.displayName}</>}
+          </p>
+          <div className="session-detail-badges">
+            <span className="badge">{humanize(session?.status === 'CANCELLED' ? 'CANCELLED' : scheduledStatus)}</span>
+            {session?.locked && session.status === 'ACTIVE' && <span className="badge">Locked</span>}
+            {originalDate && originalDate !== session?.date && <span className="badge">Originally {formatDate(originalDate)}</span>}
+          </div>
+          {busyBlock && <p className="muted">This is another coach's session, so only its outline is visible.</p>}
         </div>
-      )}
-      {editing && <SessionFieldsForm detail={detail.data} onDone={() => setEditing(false)} />}
-
-      {!busyBlock &&
-        session?.scheduledSessionId &&
-        (scheduledStatus === 'COMPLETED' || scheduledStatus === 'PARTIAL') && (
-          <CompliancePanel scheduledSessionId={session.scheduledSessionId} />
+        {changeable && (isAuthor || isAthlete) && !editing && (
+          <div className="session-detail-actions">
+            {canEdit && <button type="button" onClick={() => setEditing(true)}>Edit session</button>}
+            <button
+              type="button"
+              className="danger"
+              disabled={cancel.busy}
+              onClick={() => {
+                if (window.confirm('Cancel this session? It stays in the plan as cancelled.')) {
+                  void cancel.run(() => call(api.DELETE('/api/v1/sessions/{id}', { params: { path: { id } } })))
+                }
+              }}
+            >
+              Cancel session
+            </button>
+            {cancel.error && <span className="error" role="alert">{cancel.error}</span>}
+          </div>
         )}
+      </header>
+
+      <div className="session-detail-stats">
+        <div className="session-detail-stat"><span>Exercises</span><strong>{prescriptions?.length ?? 0}</strong><small>Prescribed movements</small></div>
+        <div className="session-detail-stat"><span>Session length</span><strong>{session?.estimatedDurationMin ?? '—'}{session?.estimatedDurationMin != null ? ' min' : ''}</strong><small>Planned duration</small></div>
+        <div className="session-detail-stat"><span>Intensity</span><strong>{session?.intensity != null ? `${session.intensity}/10` : '—'}</strong><small>Target effort</small></div>
+      </div>
+
+      {editing && <SessionFieldsForm detail={detail.data} onDone={() => setEditing(false)} />}
+      {!busyBlock && session?.scheduledSessionId && (scheduledStatus === 'COMPLETED' || scheduledStatus === 'PARTIAL') && (
+        <CompliancePanel scheduledSessionId={session.scheduledSessionId} />
+      )}
       {!editing && coachNotes && (
-        <div className="card">
-          <h2>Coach notes</h2>
+        <div className="card session-coach-notes">
+          <p className="session-eyebrow">FROM YOUR COACH</p>
+          <h2>Session focus</h2>
           <p className="pre">{coachNotes}</p>
         </div>
       )}
+
       {prescriptions && (
-        <>
-          <h2>Exercises</h2>
-          {prescriptions.length === 0 && <p className="muted">No exercises prescribed yet.</p>}
+        <section className="session-exercises">
+          <div className="session-section-heading">
+            <div><p className="session-eyebrow">THE WORKOUT</p><h2>Exercise prescription</h2></div>
+            <span className="session-exercise-count">{prescriptions.length} {prescriptions.length === 1 ? 'exercise' : 'exercises'}</span>
+          </div>
+          {prescriptions.length === 0 && <div className="session-empty card"><h3>Your workout starts here</h3><p className="muted">Add the first exercise to build this session.</p></div>}
           {prescriptions.map((p) =>
             canEdit ? (
-              <PrescriptionEditor
-                key={`${p.id}-${JSON.stringify(p.prescribedSets)}`}
-                prescription={p}
-                athleteId={athleteId}
-              />
+              <PrescriptionEditor key={`${p.id}-${JSON.stringify(p.prescribedSets)}`} prescription={p} athleteId={athleteId} />
             ) : (
               <div key={p.id} className="card">
-                <h3>
-                  {p.sequence}. {p.exercise?.name}
+                <h3>{p.sequence}. {p.exercise?.name}
                   {p.implement && <span className="muted"> · {humanize(p.implement)}</span>}
                   {p.targetGrade && <span className="muted"> · target {p.targetGrade.label}</span>}
                 </h3>
@@ -133,37 +121,17 @@ export function SessionPage() {
                 <AlternativesToggle exerciseId={p.exercise!.id!} athleteId={athleteId} />
                 {p.prescribedSets && p.prescribedSets.length > 0 ? (
                   <table>
-                    <thead>
-                      <tr>
-                        <th>Set</th>
-                        <th>Dose</th>
-                        <th>Rest after</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {p.prescribedSets.map((set) => (
-                        <tr key={set.id}>
-                          <td>{set.setNumber}</td>
-                          <td>
-                            {formatDose(set.dose)}
-                            <span className="muted">{formatResolved(set.resolved)}</span>
-                          </td>
-                          <td>{set.restAfterSeconds != null ? `${set.restAfterSeconds} s` : '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
+                    <thead><tr><th>Set</th><th>Dose</th><th>Rest after</th></tr></thead>
+                    <tbody>{p.prescribedSets.map((set) => (
+                      <tr key={set.id}><td>{set.setNumber}</td><td>{formatDose(set.dose)}<span className="muted">{formatResolved(set.resolved)}</span></td><td>{set.restAfterSeconds != null ? `${set.restAfterSeconds} s` : '—'}</td></tr>
+                    ))}</tbody>
                   </table>
-                ) : (
-                  <p className="meta">
-                    {formatDose(p.defaults)}
-                    {formatResolved(p.resolvedDefaults)}
-                  </p>
-                )}
+                ) : <p className="meta">{formatDose(p.defaults)}{formatResolved(p.resolvedDefaults)}</p>}
               </div>
             ),
           )}
           {canEdit && <AddPrescriptionForm sessionId={id} />}
-        </>
+        </section>
       )}
     </section>
   )

@@ -7,6 +7,7 @@ import { AlternativesToggle } from '../AlternativesToggle'
 import { ExercisePicker } from '../ExercisePicker'
 import { DoseCells } from './DoseFields'
 import { optionalNumber, optionalText, SESSION_TYPES, type SessionType } from './options'
+import { GRIP_TYPES, LOAD_TYPES } from '../../lib/sets'
 
 type Detail = Schemas['SessionDetail']
 
@@ -144,48 +145,25 @@ export function PrescriptionEditor({
       </div>
       {prescription.notes && <p>{prescription.notes}</p>}
       <AlternativesToggle exerciseId={prescription.exercise!.id!} athleteId={athleteId} />
-      <table className="sets">
-        <thead>
-          <tr>
-            <th>Set</th>
-            {DOSE_HEADERS.map((h, i) => (
-              <th key={i}>{h}</th>
-            ))}
-            <th>Rest after (s)</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i}>
-              <td>{i + 1}</td>
-              <DoseCells
-                label={`Set ${i + 1}`}
-                value={row.dose}
-                onChange={(dose) => update(rows.map((r, j) => (j === i ? { ...r, dose } : r)))}
-              />
-              <td>
-                <input
-                  aria-label={`Set ${i + 1} rest`}
-                  inputMode="numeric"
-                  value={row.restAfter}
-                  onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, restAfter: e.target.value } : r)))}
-                />
-              </td>
-              <td>
-                <button
-                  type="button"
-                  className="link"
-                  aria-label={`Remove set ${i + 1}`}
-                  onClick={() => update(rows.filter((_, j) => j !== i))}
-                >
-                  ✕
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="prescription-sets" aria-label="Prescribed sets">
+        {rows.map((row, i) => (
+          <fieldset className="prescription-set" key={i}>
+            <legend><span>SET {String(i + 1).padStart(2, '0')}</span></legend>
+            <div className="prescription-set-fields">
+              <label>Reps<input aria-label={`Set ${i + 1} reps`} inputMode="numeric" value={row.dose.reps} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, reps: e.target.value } } : r)))} /></label>
+              <label>Load type<select aria-label={`Set ${i + 1} load type`} value={row.dose.loadType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadType: e.target.value as DoseForm['loadType'] } } : r)))}>{LOAD_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
+              <label>Load<input aria-label={`Set ${i + 1} load`} inputMode="decimal" value={row.dose.loadValue} disabled={!row.dose.loadType || row.dose.loadType === 'BODYWEIGHT'} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, loadValue: e.target.value } } : r)))} /></label>
+              <label>Duration (sec)<input aria-label={`Set ${i + 1} seconds`} inputMode="numeric" value={row.dose.durationSeconds} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, durationSeconds: e.target.value } } : r)))} /></label>
+              <label>Edge (mm)<input aria-label={`Set ${i + 1} edge`} inputMode="numeric" value={row.dose.edgeMm} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, edgeMm: e.target.value } } : r)))} /></label>
+              <label>Grip<select aria-label={`Set ${i + 1} grip`} value={row.dose.gripType} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, gripType: e.target.value } } : r)))}><option value="">—</option>{GRIP_TYPES.map((g) => <option key={g} value={g}>{humanize(g)}</option>)}</select></label>
+              <label>Target RPE<input aria-label={`Set ${i + 1} target RPE`} inputMode="decimal" value={row.dose.targetRpe} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, dose: { ...r.dose, targetRpe: e.target.value } } : r)))} /></label>
+              <label>Rest after (sec)<input aria-label={`Set ${i + 1} rest`} inputMode="numeric" value={row.restAfter} onChange={(e) => update(rows.map((r, j) => (j === i ? { ...r, restAfter: e.target.value } : r)))} /></label>
+            </div>
+            <button type="button" className="link danger-text prescription-remove-set" aria-label={`Remove set ${i + 1}`} onClick={() => update(rows.filter((_, j) => j !== i))}>Remove set</button>
+          </fieldset>
+        ))}
+        {rows.length === 0 && <p className="muted">No sets yet. Add a set to build the prescription.</p>}
+      </div>
       <div className="row">
         <button
           type="button"
@@ -219,6 +197,7 @@ export function AddPrescriptionForm({ sessionId }: { sessionId: number }) {
   const [rest, setRest] = useState('')
   const [notes, setNotes] = useState('')
   const [pickerKey, setPickerKey] = useState(0)
+  const [expanded, setExpanded] = useState(false)
   // Implements: any equipment from the exercise's requirement groups (SPEC §4.3, kit variants).
   const implementOptions = [...new Set((exercise?.equipment ?? []).flat().map((e) => e.code!))]
 
@@ -252,64 +231,66 @@ export function AddPrescriptionForm({ sessionId }: { sessionId: number }) {
   }
 
   return (
-    <form className="card stack" onSubmit={submit}>
-      <h2>Prescribe an exercise</h2>
-      <ExercisePicker key={pickerKey} value={exercise} onChange={(e) => {
-        setExercise(e)
-        setImplement('')
-      }} />
-      {implementOptions.length > 1 && (
-        <label>
-          Implement
-          <select aria-label="Implement" value={implement} onChange={(e) => setImplement(e.target.value)}>
-            <option value="">Athlete's choice</option>
-            {implementOptions.map((code) => (
-              <option key={code} value={code}>
-                {humanize(code)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="form-grid">
-        <label>
-          Sets
-          <input type="number" min={1} max={30} value={sets} onChange={(e) => setSets(e.target.value)} />
-        </label>
-        <label>
-          Rest between sets (s)
-          <input type="number" min={0} max={3600} value={rest} onChange={(e) => setRest(e.target.value)} />
-        </label>
-      </div>
-      <table className="sets">
-        <thead>
-          <tr>
-            {DOSE_HEADERS.map((h, i) => (
-              <th key={i}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <DoseCells label="Each set" value={dose} onChange={setDose} />
-          </tr>
-        </tbody>
-      </table>
-      <p className="meta">Each set: {formatDose(doseRequest(dose))}</p>
-      <label>
-        Notes
-        <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />
-      </label>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="row">
-        <button type="submit" className="primary" disabled={!exercise || busy}>
-          Add to session
+    <section className="workout-builder card" aria-labelledby="workout-builder-title">
+      <div className="workout-builder-heading">
+        <div>
+          <p className="session-eyebrow">WORKOUT BUILDER</p>
+          <h2 id="workout-builder-title">Add an exercise</h2>
+          <p className="muted">Build the prescription one movement at a time.</p>
+        </div>
+        <button type="button" className="primary" onClick={() => setExpanded((value) => !value)}>
+          {expanded ? 'Close builder' : '+ Add exercise'}
         </button>
       </div>
-    </form>
+      {expanded && (
+        <form className="workout-builder-form" onSubmit={submit}>
+          <div className="workout-builder-step">
+            <span className="workout-step-number">01</span>
+            <div className="workout-step-content">
+              <h3>Choose an exercise</h3>
+              <ExercisePicker key={pickerKey} value={exercise} onChange={(e) => {
+                setExercise(e)
+                setImplement('')
+              }} />
+              {implementOptions.length > 1 && (
+                <label className="workout-implement">
+                  Equipment / implement
+                  <select aria-label="Implement" value={implement} onChange={(e) => setImplement(e.target.value)}>
+                    <option value="">Athlete's choice</option>
+                    {implementOptions.map((code) => <option key={code} value={code}>{humanize(code)}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+          </div>
+          <div className="workout-builder-step">
+            <span className="workout-step-number">02</span>
+            <div className="workout-step-content">
+              <h3>Set the prescription</h3>
+              <div className="workout-prescription-grid">
+                <label>Number of sets<input type="number" min={1} max={30} value={sets} onChange={(e) => setSets(e.target.value)} /></label>
+                <label>Rest between sets (seconds)<input type="number" min={0} max={3600} value={rest} onChange={(e) => setRest(e.target.value)} /></label>
+              </div>
+              <div className="workout-dose-table">
+                <table className="sets">
+                  <thead><tr>{DOSE_HEADERS.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+                  <tbody><tr><DoseCells label="Each set" value={dose} onChange={setDose} /></tr></tbody>
+                </table>
+              </div>
+              <p className="workout-dose-summary">Each set · {formatDose(doseRequest(dose))}</p>
+            </div>
+          </div>
+          <label className="workout-notes">
+            Coaching notes for this exercise
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={2000} placeholder="Technique cues, tempo, focus or adaptations…" />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="workout-builder-actions">
+            <button type="button" onClick={() => setExpanded(false)}>Cancel</button>
+            <button type="submit" className="primary" disabled={!exercise || busy}>{busy ? 'Adding…' : 'Add exercise to session'}</button>
+          </div>
+        </form>
+      )}
+    </section>
   )
 }
