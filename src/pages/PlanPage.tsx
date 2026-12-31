@@ -86,9 +86,9 @@ export function PlanPage() {
           <small>Scheduled sessions</small>
         </article>
         <article className="plan-detail-stat plan-detail-progress">
-          <span>Plan progress</span>
+          <span>Block elapsed</span>
           <strong>{planProgress}%</strong>
-          <div className="plan-progress-track" role="progressbar" aria-label="Completed weeks" aria-valuenow={planProgress} aria-valuemin={0} aria-valuemax={100}>
+          <div className="plan-progress-track" role="progressbar" aria-label="Elapsed weeks" aria-valuenow={planProgress} aria-valuemin={0} aria-valuemax={100}>
             <span style={{ width: `${planProgress}%` }} />
           </div>
         </article>
