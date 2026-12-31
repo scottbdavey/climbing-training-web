@@ -36,14 +36,21 @@ export function PlanPage() {
     .sort()
     .at(-1)
   const nextWeekStart = lastEnd ? addDays(lastEnd, 1) : startOfWeek(today)
+  const weeks = phases.flatMap((phase) => phase.weeks ?? [])
+  const sessions = weeks.flatMap((week) => week.sessions ?? [])
+  const activeSessions = sessions.filter((session) => session.status !== 'CANCELLED')
+  const planProgress = weeks.length === 0 ? 0 : Math.min(100, Math.round((weeks.filter((week) => week.endDate && week.endDate < today).length / weeks.length) * 100))
 
   return (
-    <section>
-      <div className="page-head">
-        <h1>{summary?.name}</h1>
-        <Link to={`/athletes/${summary?.owner?.id}/schedule`}>{summary?.owner?.displayName}'s schedule</Link>
-      </div>
-      <p className="meta">
+    <section className="plan-detail-page">
+      <header className="plan-detail-hero">
+        <div className="plan-detail-hero-copy">
+          <p className="plans-eyebrow">TRAINING BLOCK</p>
+          <h1>{summary?.name}</h1>
+          <p className="plan-detail-subtitle">
+            {summary?.owner?.displayName ? `Training programme for ${summary.owner.displayName}` : 'Your climbing training programme'}
+          </p>
+          <div className="plan-detail-meta">
         {[
           humanize(summary?.status),
           summary?.startDate && `${formatDate(summary.startDate)} – ${formatDate(summary.endDate)}`,
@@ -54,17 +61,60 @@ export function PlanPage() {
         ]
           .filter(Boolean)
           .join(' · ')}
-      </p>
-      {description && <p>{description}</p>}
+          </div>
+          {description && <p className="plan-detail-description">{description}</p>}
+        </div>
+        <Link className="plans-schedule-link" to={`/athletes/${summary?.owner?.id}/schedule`}>
+          View schedule <span aria-hidden="true">→</span>
+        </Link>
+      </header>
+
+      <div className="plan-detail-stats" aria-label="Plan overview">
+        <article className="plan-detail-stat">
+          <span>Phases</span>
+          <strong>{phases.length}</strong>
+          <small>Training focus blocks</small>
+        </article>
+        <article className="plan-detail-stat">
+          <span>Weeks</span>
+          <strong>{weeks.length}</strong>
+          <small>Planned training weeks</small>
+        </article>
+        <article className="plan-detail-stat">
+          <span>Sessions</span>
+          <strong>{activeSessions.length}</strong>
+          <small>Scheduled sessions</small>
+        </article>
+        <article className="plan-detail-stat plan-detail-progress">
+          <span>Block elapsed</span>
+          <strong>{planProgress}%</strong>
+          <div className="plan-progress-track" role="progressbar" aria-label="Elapsed weeks" aria-valuenow={planProgress} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${planProgress}%` }} />
+          </div>
+        </article>
+      </div>
+
+      <div className="plan-structure-heading">
+        <div>
+          <p className="plans-eyebrow">PROGRAMME STRUCTURE</p>
+          <h2>Training phases</h2>
+          <p>Build the block in stages, then add weeks and sessions to each phase.</p>
+        </div>
+        {canEditStructure && <span className="plan-structure-hint">Edit the plan as training evolves</span>}
+      </div>
+
       {canEditStructure ? (
-        <PlanHeader plan={plan.data} />
+        <div className="plan-header-actions"><PlanHeader plan={plan.data} /></div>
       ) : (
-        <p className="muted">
-          You can add sessions to this plan's weeks; its phases and weeks belong to {summary?.createdBy?.displayName}{' '}
-          and {summary?.owner?.displayName}.
+        <p className="plan-permission-note">
+          You can add sessions to open weeks. The plan structure is managed by {summary?.createdBy?.displayName} and {summary?.owner?.displayName}.
         </p>
       )}
-      {phases.length === 0 && <p className="muted">This plan has no phases yet.</p>}
+      {phases.length === 0 && <div className="plans-empty card">
+        <div className="plans-empty-mark" aria-hidden="true">＋</div>
+        <h3>No training phases yet</h3>
+        <p className="muted">Start with a training focus such as base fitness, strength, power or a performance peak.</p>
+      </div>}
       {phases.map((phase, i) => (
         <PhaseSection
           key={phase.id}
