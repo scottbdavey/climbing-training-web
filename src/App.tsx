@@ -87,7 +87,7 @@ function Layout() {
     <>
       <header className="topbar">
         <NavLink to="/" className="brand" aria-label="Climb Training home">
-          <img src="/brand/climb-training-mark.svg" alt="" />
+          <img src="/brand/climb-training-logo.png" alt="Climb Training — Three Cliffs, climber and crash pad" />
           <span>CLIMB <em>TRAINING</em></span>
         </NavLink>
         <nav aria-label="Main navigation">
