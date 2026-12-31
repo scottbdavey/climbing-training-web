@@ -41,7 +41,6 @@ export default function App() {
 function SignInGate() {
   const { state } = useAuth()
 
-  // Password reset must work without an authenticated session.
   if (window.location.pathname === '/reset-password') {
     return <LoginPage />
   }
@@ -55,32 +54,31 @@ function SignInGate() {
   }
 
   return (
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Navigate to={`/athletes/${state.user.id}/schedule`} replace />} />
-          <Route path="athletes/:athleteId/schedule" element={<SchedulePage />} />
-          <Route path="athletes/:athleteId/plans" element={<PlansPage />} />
-          <Route path="plans/:planId" element={<PlanPage />} />
-          <Route path="sessions/:sessionId" element={<SessionPage />} />
-          <Route path="athletes/:athleteId/log" element={<ActualSessionsPage />} />
-          <Route path="athletes/:athleteId/tests" element={<PerformanceTestsPage />} />
-          <Route path="actual-sessions/:actualId" element={<ActualSessionPage />} />
-          <Route path="log" element={<LogSessionPage />} />
-          <Route path="clients" element={<ClientsPage />} />
-          <Route path="invites" element={<InvitesPage />} />
-          <Route path="climbs" element={<ClimbsPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="kit" element={<KitPage />} />
-          <Route path="injuries" element={<InjuriesPage />} />
-          <Route path="gyms/:gymId" element={<GymPage />} />
-          <Route path="clients/:athleteId" element={<ClientPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="*" element={<p>Page not found.</p>} />
-        </Route>
-      </Routes>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Navigate to={`/athletes/${state.user.id}/schedule`} replace />} />
+        <Route path="athletes/:athleteId/schedule" element={<SchedulePage />} />
+        <Route path="athletes/:athleteId/plans" element={<PlansPage />} />
+        <Route path="plans/:planId" element={<PlanPage />} />
+        <Route path="sessions/:sessionId" element={<SessionPage />} />
+        <Route path="athletes/:athleteId/log" element={<ActualSessionsPage />} />
+        <Route path="athletes/:athleteId/tests" element={<PerformanceTestsPage />} />
+        <Route path="actual-sessions/:actualId" element={<ActualSessionPage />} />
+        <Route path="log" element={<LogSessionPage />} />
+        <Route path="clients" element={<ClientsPage />} />
+        <Route path="invites" element={<InvitesPage />} />
+        <Route path="climbs" element={<ClimbsPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="kit" element={<KitPage />} />
+        <Route path="injuries" element={<InjuriesPage />} />
+        <Route path="gyms/:gymId" element={<GymPage />} />
+        <Route path="clients/:athleteId" element={<ClientPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="*" element={<p>Page not found.</p>} />
+      </Route>
+    </Routes>
   )
 }
-
 
 function Layout() {
   const user = useCurrentUser()
@@ -88,22 +86,24 @@ function Layout() {
   return (
     <>
       <header className="topbar">
-        <strong className="brand">Climb Training</strong>
-        <nav>
-          <NavLink to={`/athletes/${user.id}/schedule`}>My schedule</NavLink>
+        <NavLink to="/" className="brand" aria-label="Climb Training home">
+          <img src="/brand/climb-training-mark.svg" alt="" />
+          <span>CLIMB <em>TRAINING</em></span>
+        </NavLink>
+        <nav aria-label="Main navigation">
+          <NavLink to={`/athletes/${user.id}/schedule`}>Schedule</NavLink>
           <NavLink to={`/athletes/${user.id}/plans`}>My plans</NavLink>
-          <NavLink to={`/athletes/${user.id}/log`}>My log</NavLink>
+          <NavLink to={`/athletes/${user.id}/log`}>Training log</NavLink>
           <NavLink to="/climbs">Climbs</NavLink>
           <NavLink to="/clients">Clients</NavLink>
         </nav>
-        <span className="spacer" />
-        <NotificationBell />
-        <NavLink to="/profile" className="muted">
-          {user.displayName}
-        </NavLink>
-        <button type="button" onClick={() => void logout()}>
-          Sign out
-        </button>
+        <div className="topbar-actions">
+          <NotificationBell />
+          <NavLink to="/profile" className="profile-link">{user.displayName}</NavLink>
+          <button type="button" className="sign-out" onClick={() => void logout()}>
+            Sign out
+          </button>
+        </div>
       </header>
       <main className="page">
         <Outlet />
