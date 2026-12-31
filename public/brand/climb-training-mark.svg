@@ -8,6 +8,6 @@
 <circle cx="79" cy="57" r="4.5"/>
 <path d="m76 62-8 12 8 8 9-10-2-10-7 0Zm-8 12-8 7 2 4 10-5m11-8 9 7 3-3-9-10m-13 15-5 13 5 2 8-13m-8-2 10 11 4-3-8-12"/>
 </g>
-<path d="M47 119 54 113 91 113 99 119 98 128 49 128Z" fill="#E87536" stroke="#E87536" stroke-width="2" stroke-linejoin="round"/>
-<path d="M59 115v12m24-12v12" stroke="#171411" stroke-width="2"/>
+<path d="M47 119 54 113 91 113 99 119 98 128 49 128Z" fill="#397F75" stroke="#397F75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M59 115v12m24-12v12" stroke="#10191C" stroke-width="2"/>
 </svg>
