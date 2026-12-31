@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" fill="none">
-<g stroke="#F1F0EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 111 35 91 53 67 75 51 95 18 110 31 128 61 145 75 161 55 178 48 194 65 211 83 232 103"/>
-<path d="m8 111 28-4 19 4 19-3 18 4 22-3 19 4 18-3 19 4 20-3 22 3"/>
-<path d="m115 61 14 17 12 12m20-15 12 9 10 14m-66-61 8 17"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="title">
+<title id="title">Three Cliffs and bouldering mat</title>
+<g fill="none" stroke="#F1F0EB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M35 226 L103 187 L166 126 L238 91 L302 24 L345 45 L390 94 L438 119 L482 89 L520 81 L558 111 L605 158"/>
+  <path d="M35 226 L101 216 L164 224 L229 215 L294 224 L359 216 L425 226 L490 216 L555 224 L605 158"/>
+  <path d="M324 51 L350 84 L378 104"/>
+  <path d="M483 104 L514 128 L543 151"/>
 </g>
-<g fill="#F1F0EB">
-<circle cx="79" cy="57" r="4.5"/>
-<path d="m76 62-8 12 8 8 9-10-2-10-7 0Zm-8 12-8 7 2 4 10-5m11-8 9 7 3-3-9-10m-13 15-5 13 5 2 8-13m-8-2 10 11 4-3-8-12"/>
-</g>
-<path d="M47 119 54 113 91 113 99 119 98 128 49 128Z" fill="#397F75" stroke="#397F75" stroke-width="2" stroke-linejoin="round"/>
-<path d="M59 115v12m24-12v12" stroke="#10191C" stroke-width="2"/>
+<path d="M225 231 L252 215 L391 215 L420 231 L414 260 L237 260 Z" fill="#397F75"/>
+<path d="M268 220 V253 M375 220 V253" stroke="#10191C" stroke-width="9" stroke-linecap="round"/>
 </svg>
