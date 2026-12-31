@@ -92,37 +92,66 @@ export function SchedulePage() {
 
   const goTo = (week: string) => setParams({ week })
   const entries = schedule.data?.sessions ?? []
+  const activeDays = new Set(entries.map((entry) => entry.date)).size
 
   return (
-    <section>
-      <div className="page-head">
-        <h1>{athlete.possessive} schedule</h1>
-        <Link to={`/athletes/${athleteId}/plans`}>Plans</Link>
+    <section className="schedule-page">
+      <div className="schedule-heading">
+        <div>
+          <p className="schedule-eyebrow">YOUR TRAINING, AT A GLANCE</p>
+          <h1>{athlete.possessive} schedule</h1>
+          <p className="schedule-subtitle">Build consistency, track your sessions and keep your training moving.</p>
+        </div>
+        <Link className="schedule-plans-link" to={`/athletes/${athleteId}/plans`}>View training plans <span aria-hidden="true">→</span></Link>
       </div>
-      <div className="row week-nav">
-        <button type="button" onClick={() => goTo(addDays(weekStart, -7))} aria-label="Previous week">
+      <div className="schedule-stats" aria-label="This week's training summary">
+        <article className="schedule-stat">
+          <span className="schedule-stat-label">Sessions this week</span>
+          <strong>{entries.length}</strong>
+          <span className="schedule-stat-note">Scheduled sessions</span>
+        </article>
+        <article className="schedule-stat">
+          <span className="schedule-stat-label">Training days</span>
+          <strong>{activeDays}</strong>
+          <span className="schedule-stat-note">Days with a session</span>
+        </article>
+        <article className="schedule-stat schedule-stat-highlight">
+          <span className="schedule-stat-label">Your training week</span>
+          <strong>{entries.length === 0 ? 'Open' : 'In progress'}</strong>
+          <span className="schedule-stat-note">{entries.length === 0 ? 'Add a session to get started' : 'Keep building momentum'}</span>
+        </article>
+      </div>
+      <div className="schedule-toolbar">
+        <div className="schedule-week-controls">
+        <button className="schedule-arrow" type="button" onClick={() => goTo(addDays(weekStart, -7))} aria-label="Previous week">
           ←
         </button>
-        <button type="button" onClick={() => goTo(today)}>
+        <button className="schedule-this-week" type="button" onClick={() => goTo(today)}>
           This week
         </button>
-        <button type="button" onClick={() => goTo(addDays(weekStart, 7))} aria-label="Next week">
+        <button className="schedule-arrow" type="button" onClick={() => goTo(addDays(weekStart, 7))} aria-label="Next week">
           →
         </button>
-        <span>
-          {formatDate(weekStart)} – {formatDate(weekEnd)}
-        </span>
-        {schedule.data?.timezone && <span className="muted">Dates in {schedule.data.timezone}</span>}
+        </div>
+        <div className="schedule-date-range">
+          <strong>{formatDate(weekStart)} – {formatDate(weekEnd)}</strong>
+          {schedule.data?.timezone && <span>Dates in {schedule.data.timezone}</span>}
+        </div>
       </div>
       {schedule.isError && <p className="error">{errorMessage(schedule.error)}</p>}
       {move.isError && <p className="error" role="alert">Could not move session: {errorMessage(move.error)}</p>}
-      <div className="week">
-        {weekDays(weekStart).map((day) => (
-          <div key={day} data-schedule-date={day} className={`day ${day === today ? 'today' : ''} ${dragOverDate === day ? 'drop-target' : ''}`}>
-            <h2>{formatDay(day)}</h2>
-            {entries
-              .filter((entry) => entry.date === day)
-              .map((entry) => (
+      <div className="week schedule-week">
+        {weekDays(weekStart).map((day) => {
+          const dayEntries = entries.filter((entry) => entry.date === day)
+          return (
+            <div key={day} data-schedule-date={day} className={`day schedule-day ${day === today ? 'today' : ''} ${dragOverDate === day ? 'drop-target' : ''}`}>
+              <div className="schedule-day-heading">
+                <h2>{formatDay(day)}</h2>
+                {day === today && <span className="schedule-today-label">TODAY</span>}
+              </div>
+              {dayEntries.length === 0 ? (
+                <p className="schedule-empty-day">Rest day</p>
+              ) : dayEntries.map((entry) => (
                 <ScheduleCard
                   key={entry.id}
                   entry={entry}
@@ -138,8 +167,9 @@ export function SchedulePage() {
                   }}
                 />
               ))}
-          </div>
-        ))}
+            </div>
+          )
+        })}
       </div>
       {schedule.isSuccess && entries.length === 0 && <p className="muted">Nothing scheduled this week.</p>}
     </section>
