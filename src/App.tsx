@@ -40,41 +40,47 @@ export default function App() {
 
 function SignInGate() {
   const { state } = useAuth()
+
+  // Password reset must work without an authenticated session.
   if (window.location.pathname === '/reset-password') {
     return <LoginPage />
   }
+
   if (state.status === 'loading') {
     return <p className="page">Loading…</p>
   }
+
   if (state.status === 'signed-out') {
     return <LoginPage />
   }
+
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Navigate to={`/athletes/${state.user.id}/schedule`} replace />} />
-        <Route path="athletes/:athleteId/schedule" element={<SchedulePage />} />
-        <Route path="athletes/:athleteId/plans" element={<PlansPage />} />
-        <Route path="plans/:planId" element={<PlanPage />} />
-        <Route path="sessions/:sessionId" element={<SessionPage />} />
-        <Route path="athletes/:athleteId/log" element={<ActualSessionsPage />} />
-        <Route path="athletes/:athleteId/tests" element={<PerformanceTestsPage />} />
-        <Route path="actual-sessions/:actualId" element={<ActualSessionPage />} />
-        <Route path="log" element={<LogSessionPage />} />
-        <Route path="clients" element={<ClientsPage />} />
-        <Route path="invites" element={<InvitesPage />} />
-        <Route path="climbs" element={<ClimbsPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="kit" element={<KitPage />} />
-        <Route path="injuries" element={<InjuriesPage />} />
-        <Route path="gyms/:gymId" element={<GymPage />} />
-        <Route path="clients/:athleteId" element={<ClientPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="*" element={<p>Page not found.</p>} />
-      </Route>
-    </Routes>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Navigate to={`/athletes/${state.user.id}/schedule`} replace />} />
+          <Route path="athletes/:athleteId/schedule" element={<SchedulePage />} />
+          <Route path="athletes/:athleteId/plans" element={<PlansPage />} />
+          <Route path="plans/:planId" element={<PlanPage />} />
+          <Route path="sessions/:sessionId" element={<SessionPage />} />
+          <Route path="athletes/:athleteId/log" element={<ActualSessionsPage />} />
+          <Route path="athletes/:athleteId/tests" element={<PerformanceTestsPage />} />
+          <Route path="actual-sessions/:actualId" element={<ActualSessionPage />} />
+          <Route path="log" element={<LogSessionPage />} />
+          <Route path="clients" element={<ClientsPage />} />
+          <Route path="invites" element={<InvitesPage />} />
+          <Route path="climbs" element={<ClimbsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="kit" element={<KitPage />} />
+          <Route path="injuries" element={<InjuriesPage />} />
+          <Route path="gyms/:gymId" element={<GymPage />} />
+          <Route path="clients/:athleteId" element={<ClientPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="*" element={<p>Page not found.</p>} />
+        </Route>
+      </Routes>
   )
 }
+
 
 function Layout() {
   const user = useCurrentUser()
